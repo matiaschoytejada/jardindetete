@@ -124,6 +124,12 @@ function copaSVG(forma,lvl){
     const fronda=(ang,len)=>{ let g=`<g transform="rotate(${ang} 100 146)"><path d="M100 146 Q104 ${146-len*.6} 100 ${146-len}" stroke="#3E8E5E" stroke-width="3" fill="none"/>`; for(let i=1;i<9;i++){ const y=146-len*i/9; const w=10-i*.8; g+=`<ellipse cx="${100-w}" cy="${y}" rx="${w}" ry="3.2" fill="#55AE78"/><ellipse cx="${100+w}" cy="${y}" rx="${w}" ry="3.2" fill="#55AE78"/>`; } return g+"</g>"; };
     return fronda(-50,70)+fronda(50,70)+fronda(-25,86)+fronda(25,86)+fronda(0,94);
   }
+  if(forma==="romero"){
+    const R="#4F7F5A", R2="#6E9F78";
+    const rama=(ang,len)=>{ let g=`<g transform="rotate(${ang} 100 146)"><path d="M100 146 L100 ${146-len}" stroke="#7A6A4A" stroke-width="3" stroke-linecap="round"/>`; for(let i=1;i<=9;i++){ const y=146-len*i/10, w=11-i*.5; g+=`<path d="M100 ${y} l${-w} ${-5}" stroke="${i%2?R:R2}" stroke-width="2.4" stroke-linecap="round"/><path d="M100 ${y} l${w} ${-5}" stroke="${i%2?R2:R}" stroke-width="2.4" stroke-linecap="round"/>`; } return g+"</g>"; };
+    const flor=(x,y)=>`<circle cx="${x}" cy="${y}" r="2.6" fill="#8FA9E8"/><circle cx="${x+4}" cy="${y+3}" r="2.2" fill="#B7C7F2"/>`;
+    return rama(-34,76)+rama(34,76)+rama(-16,92)+rama(16,92)+rama(0,100)+(lvl>=2?[[82,66],[118,66],[100,50]].map(([x,y])=>flor(x,y)).join(""):"");
+  }
   // hojas (potus, monstera, otra)
   const hoja=(x,y,r,s)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path d="M0 0 C-16 -10 -16 -32 0 -40 C16 -32 16 -10 0 0Z" fill="${L}"/><path d="M0 -3 V-36" stroke="#2F6E4A" stroke-width="1.6"/></g>`;
   return `<path d="M100 146 C96 120 90 104 84 92 M100 146 C104 118 112 102 120 90 M100 146 C100 124 100 108 100 84" stroke="#4E7A3A" stroke-width="3" fill="none"/>`+hoja(84,94,-30,1)+hoja(120,92,30,1)+hoja(100,86,0,1.1)+hoja(70,122,-60,.85)+hoja(132,122,60,.85)+(lvl>=2?hoja(62,100,-50,.7)+hoja(140,100,50,.7):"");
@@ -988,7 +994,7 @@ const auth=firebase.auth();
 db=firebase.firestore();
 db.enablePersistence({synchronizeTabs:true}).catch(()=>{});
 try{ if(firebase.messaging.isSupported()) messaging=firebase.messaging(); }catch(_){ messaging=null; }
-const VERSION="2026.11.23 · v10";
+const VERSION="2026.12.21 · v11";
 if("serviceWorker" in navigator){
   const habia=!!navigator.serviceWorker.controller; let recargado=false;
   navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(habia&&!recargado){ recargado=true; location.reload(); } });

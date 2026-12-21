@@ -75,6 +75,15 @@
       "Limpia sus hojas grandes con un paño húmedo."
     ]
   },
+  romero: {
+    nombre: "Romero", forma: "romero",
+    riego: { verano: 6, primavera: 9, otono: 12, invierno: 16 }, abono: 60,
+    tips: [
+      "Ama el sol directo: mínimo 6 horas. Con poca luz se estira y se debilita.",
+      "Riega solo cuando la tierra esté seca a 3–4 cm; el exceso de agua es lo que más lo mata.",
+      "Maceta con buen drenaje y tierra suelta; corta las puntas para que se ramifique y úsalo en la cocina."
+    ]
+  },
   otra: {
     nombre: "Otra planta", forma: "hojas",
     riego: { verano: 5, primavera: 7, otono: 9, invierno: 12 }, abono: 30,
