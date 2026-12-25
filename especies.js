@@ -84,6 +84,15 @@
       "Maceta con buen drenaje y tierra suelta; corta las puntas para que se ramifique y úsalo en la cocina."
     ]
   },
+  cafe: {
+    nombre: "Café (cafeto)", forma: "cafe",
+    riego: { verano: 4, primavera: 6, otono: 8, invierno: 10 }, abono: 30,
+    tips: [
+      "Luz brillante pero filtrada: el sol directo fuerte le quema y le pone marrones las hojas.",
+      "Tierra ligeramente húmeda, nunca encharcada: riega cuando los primeros 2 cm estén secos.",
+      "Le gusta la humedad: rocía sus hojas y aléjala de corrientes de aire o de aire seco."
+    ]
+  },
   otra: {
     nombre: "Otra planta", forma: "hojas",
     riego: { verano: 5, primavera: 7, otono: 9, invierno: 12 }, abono: 30,

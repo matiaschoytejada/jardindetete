@@ -130,6 +130,11 @@ function copaSVG(forma,lvl){
     const flor=(x,y)=>`<circle cx="${x}" cy="${y}" r="2.6" fill="#8FA9E8"/><circle cx="${x+4}" cy="${y+3}" r="2.2" fill="#B7C7F2"/>`;
     return rama(-34,76)+rama(34,76)+rama(-16,92)+rama(16,92)+rama(0,100)+(lvl>=2?[[82,66],[118,66],[100,50]].map(([x,y])=>flor(x,y)).join(""):"");
   }
+  if(forma==="cafe"){
+    const hoja=(x,y,r,sc)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${sc})"><path d="M0 0 C-13 -8 -15 -28 0 -42 C15 -28 13 -8 0 0Z" fill="#2F7A4A"/><path d="M0 -3 V-38" stroke="#1F5A36" stroke-width="1.5"/></g>`;
+    const cereza=(x,y)=>`<circle cx="${x}" cy="${y}" r="4.2" fill="#C4262E"/><circle cx="${x-1.2}" cy="${y-1.4}" r="1.2" fill="#F08A8F" opacity=".8"/>`;
+    return `<path d="M100 146 L100 70" stroke="#8B7355" stroke-width="4" stroke-linecap="round"/>`+hoja(100,76,0,1.05)+hoja(100,100,-62,.95)+hoja(100,100,62,.95)+hoja(100,124,-68,.85)+hoja(100,124,68,.85)+(lvl>=2?[[84,104],[116,104],[88,126],[112,126]].map(([x,y])=>cereza(x,y)).join(""):"");
+  }
   // hojas (potus, monstera, otra)
   const hoja=(x,y,r,s)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path d="M0 0 C-16 -10 -16 -32 0 -40 C16 -32 16 -10 0 0Z" fill="${L}"/><path d="M0 -3 V-36" stroke="#2F6E4A" stroke-width="1.6"/></g>`;
   return `<path d="M100 146 C96 120 90 104 84 92 M100 146 C104 118 112 102 120 90 M100 146 C100 124 100 108 100 84" stroke="#4E7A3A" stroke-width="3" fill="none"/>`+hoja(84,94,-30,1)+hoja(120,92,30,1)+hoja(100,86,0,1.1)+hoja(70,122,-60,.85)+hoja(132,122,60,.85)+(lvl>=2?hoja(62,100,-50,.7)+hoja(140,100,50,.7):"");
@@ -994,7 +999,7 @@ const auth=firebase.auth();
 db=firebase.firestore();
 db.enablePersistence({synchronizeTabs:true}).catch(()=>{});
 try{ if(firebase.messaging.isSupported()) messaging=firebase.messaging(); }catch(_){ messaging=null; }
-const VERSION="2026.12.21 · v11";
+const VERSION="2026.12.25 · v12";
 if("serviceWorker" in navigator){
   const habia=!!navigator.serviceWorker.controller; let recargado=false;
   navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(habia&&!recargado){ recargado=true; location.reload(); } });
