@@ -31,12 +31,12 @@ const entradasDe = id => entradas.filter(e=>plantaDe(e)===id);
 const esAgua = e => e.tipo==="riego" || (e.tipo==="revision" && e.nota==="humeda");
 
 function estadoPlanta(p){
-  const t=temporadaLima(new Date()), max=esp(p).riego[t.k];
+  const t=temporadaLima(new Date()), ag=enAguaDe(p), max=ag?aguaCadaDe(p):esp(p).riego[t.k];
   const ref=entradasDe(p.id).find(esAgua);
-  if(!ref) return {mood:"agua", d:null, max, t};
+  if(!ref) return {mood:"agua", d:null, max, t, ag};
   const d=daysBetween(ref.fecha,new Date());
   const mood = d<=Math.max(0,max-2) ? "feliz" : d<=max ? "sed" : d<=max*2 ? "agua" : "rescate";
-  return {mood,d,max,t};
+  return {mood,d,max,t,ag};
 }
 const esCuidado = e => CUIDADO.includes(e.tipo);
 const esAprende = e => APRENDE.includes(e.tipo);
@@ -196,6 +196,14 @@ function horaTxt(){
 }
 /* Lo que dice la planta: una frase corta y un dato aparte, con su ícono */
 function estadoTxt(p,st){
+  if(st.ag){
+    if(st.d===null) return {t:"Todavía no sé cuándo me cambiaron el agua.", s:"Cámbiame el agua cuando puedas", i:"riego"};
+    const hace=st.d===0?"hoy":st.d===1?"ayer":`hace ${st.d} días`;
+    if(st.mood==="feliz"){ const f=st.max-2-st.d; return {t:"¡Qué rico, agüita limpia!", s:`Último cambio ${hace} · ${f<=0?"toca cambiarla pronto":`cambio en ${f+2} día${f+2===1?"":"s"}`}`, i:"riego"}; }
+    if(st.mood==="sed") return {t:"Mi agüita ya se está cansando…", s:`Último cambio ${hace} · toca cambiarla`, i:"riego"};
+    if(st.mood==="agua") return {t:"¡Cámbiame el agua, por favor!", s:`Último cambio ${hace}`, i:"riego"};
+    return {t:"¡Rescátame! Mi agua está muy vieja", s:`${st.d} días sin cambio · enjuaga el vaso y pon agua limpia`, i:"riego"};
+  }
   if(st.d===null) return {t:"Todavía no sé cuándo tomé agua.", s:"Hazme la prueba del dedo", i:"revision"};
   const hace = st.d===0?"hoy":st.d===1?"ayer":`hace ${st.d} días`;
   if(st.mood==="feliz"){ const f=st.max-2-st.d; return {t:"¡Qué rico, ya tomé agüita!", s:`Último riego ${hace} · ${f<=0?"prueba del dedo mañana":`prueba del dedo en ${f} día${f===1?"":"s"}`}`, i:"riego"}; }
@@ -211,7 +219,7 @@ function rotMensajes(){
   if(!RA.todayActive) out.push(RA.cur>0?`Llevas ${RA.cur} día${RA.cur===1?"":"s"} aprendiendo. La lección de hoy te espera.`:"Tu lección de hoy te espera en Aprender.");
   const Cu=CURSOS[p.especie], vistos=new Set(misAprend().filter(e=>e.tipo==="dato").map(e=>e.nota));
   if(Cu&&Cu.datos.some(d=>!vistos.has(d.id))&&RA.todayActive) out.push("Mañana hay otro dato curioso para tu álbum.");
-  const tips=esp(p).tips; out.push(tips[Math.floor(Date.now()/864e5)%tips.length]);
+  const tips=(enAguaDe(p)&&esp(p).tipsAgua)||esp(p).tips; out.push(tips[Math.floor(Date.now()/864e5)%tips.length]);
   if(plantas.length>1) out.push(`Tu jardín tiene ${plantas.length} plantas. Cámbialas desde arriba.`);
   return out;
 }
@@ -260,7 +268,7 @@ function hojaPlantas(){
     const list=el("div","list");
     plantas.forEach(p=>{
       const st=estadoPlanta(p), r=el("button","row"); r.type="button";
-      r.innerHTML=`<span class="ri">${miniDe(p)}</span><span class="rt"><b>${esc(p.nombre)}</b><span>${esc(esp(p).nombre)}</span></span><span class="mood-pill ${st.mood}">${{feliz:"Feliz",sed:"Sed",agua:"Sedienta",rescate:"¡Rescate!"}[st.mood]}</span>${p.id===sel?'<span class="tag ok">Aquí</span>':'<i class="chev"></i>'}`;
+      r.innerHTML=`<span class="ri">${miniDe(p)}</span><span class="rt"><b>${esc(p.nombre)}</b><span>${esc(esp(p).nombre)}</span></span><span class="mood-pill ${st.mood}">${(st.ag?{feliz:"Feliz",sed:"Cambiar agua",agua:"Cambiar agua",rescate:"¡Rescate!"}:{feliz:"Feliz",sed:"Sed",agua:"Sedienta",rescate:"¡Rescate!"})[st.mood]}</span>${p.id===sel?'<span class="tag ok">Aquí</span>':'<i class="chev"></i>'}`;
       r.onclick=()=>{ vibrar(); sel=p.id; LS.set("planta",sel); ciruquisMontada=false; cerrarHoja(); irA("inicio"); render(); toast(`Hola de nuevo, ${p.nombre}`); };
       list.append(r);
     });
@@ -269,20 +277,21 @@ function hojaPlantas(){
 }
 
 function formPlanta(p=null){
-  const nueva=!p, d={nombre:p?.nombre||"", especie:p?.especie||"", color:p?.color||COLORES_MACETA[(plantas.length)%COLORES_MACETA.length], desde:p?.desde||""};
+  const nueva=!p, d={nombre:p?.nombre||"", especie:p?.especie||"", enAgua:p?enAguaDe(p):false, color:p?.color||COLORES_MACETA[(plantas.length)%COLORES_MACETA.length], desde:p?.desde||""};
   abrirHoja(nueva?"Nueva planta":"Editar planta", body=>{
     const prev=el("div","prev"); const paint=()=>{ prev.innerHTML=plantaSVG({...d,id:p?.id||"nueva",especie:d.especie||"otra"},"feliz",3); };
     const fN=el("div","field",`<label for="pNombre">¿Cómo se llama?</label><input class="input" id="pNombre" maxlength="24" placeholder="Por ejemplo: Rosita" value="${esc(d.nombre)}">`);
     const fE=el("div","field",`<label>¿Qué planta es?</label>`); const grid=el("div","species");
+    const fA=el("div","field",`<label class="chk"><input type="checkbox" id="pAgua"> Vive en agua (bambú de la suerte o esqueje)</label><small>Los avisos serán para cambiarle el agua, no para regar.</small>`); const chk=fA.querySelector("#pAgua"); chk.checked=!!d.enAgua; chk.onchange=()=>{ d.enAgua=chk.checked; };
     Object.entries(ESPECIES).forEach(([k,s])=>{ const b=el("button","sp"+(d.especie===k?" on":"")); b.type="button"; b.innerHTML=plantaSVG({especie:k,color:d.color,id:"x"},"feliz",3,{mini:true})+`<span>${esc(s.nombre.split(" (")[0])}</span>`;
-      b.onclick=()=>{ vibrar(); d.especie=k; grid.querySelectorAll(".sp").forEach(x=>x.classList.remove("on")); b.classList.add("on"); paint(); }; grid.append(b); });
+      b.onclick=()=>{ vibrar(); d.especie=k; if(nueva||p.enAgua==null){ d.enAgua=(k==="bambu"); chk.checked=d.enAgua; } grid.querySelectorAll(".sp").forEach(x=>x.classList.remove("on")); b.classList.add("on"); paint(); }; grid.append(b); });
     fE.append(grid);
     const fC=el("div","field",`<label>Color de su maceta</label>`); const sws=el("div","swatches");
     COLORES_MACETA.forEach(c=>{ const s=el("button","sw"+(d.color===c?" on":"")); s.type="button"; s.style.background=c; s.setAttribute("aria-label","Color "+c);
       s.onclick=()=>{ vibrar(); d.color=c; sws.querySelectorAll(".sw").forEach(x=>x.classList.remove("on")); s.classList.add("on"); paint(); }; sws.append(s); });
     fC.append(sws);
     const fD=el("div","field",`<label for="pDesde">¿Desde cuándo vive con ustedes?</label><input class="input" type="date" id="pDesde" value="${esc(d.desde)}"><small>Opcional</small>`);
-    body.append(prev,fN,fE,fC,fD); paint();
+    body.append(prev,fN,fE,fA,fC,fD); paint();
     body.querySelector("#pNombre").oninput=e=>{ d.nombre=e.target.value; };
     const guardarB=boton(nueva?"Agregar al jardín":"Guardar cambios","plum wide",async(e,b)=>{
       d.nombre=body.querySelector("#pNombre").value.trim(); d.desde=body.querySelector("#pDesde").value;
@@ -622,7 +631,7 @@ function renderInicio(){
   else { ciruquisMontada=false; const b=$("buga"); b.className="buga mood-"+st.mood; b.innerHTML=plantaSVG(p,st.mood,lv.i); }
   if(burbujaIdx<0 || burbujaIdx===CARINO.length) pintarBurbuja(estadoTxt(p,st),false);
   $("stageName").textContent=p.nombre;
-  const pill=$("moodPill"); pill.className="mood-pill "+st.mood; pill.textContent={feliz:"Feliz",sed:"Con un poco de sed",agua:"Sedienta",rescate:"Necesita rescate"}[st.mood];
+  const pill=$("moodPill"); pill.className="mood-pill "+st.mood; pill.textContent=(st.ag?{feliz:"Feliz",sed:"Agua por cambiar",agua:"Agua por cambiar",rescate:"Necesita rescate"}:{feliz:"Feliz",sed:"Con un poco de sed",agua:"Sedienta",rescate:"Necesita rescate"})[st.mood];
   $("levelName").textContent=`Nivel ${lv.i+1} · ${lv.name}`;
   $("levelNext").textContent=lv.nxt?`${lv.xp} / ${lv.nxt} pts`:`${lv.xp} pts`;
   requestAnimationFrame(()=>{ $("levelBar").style.width=lv.pct+"%"; });
@@ -633,7 +642,18 @@ function renderInicio(){
   const hoyDe = pred => entradasDe(p.id).find(e=>pred(e)&&daysBetween(e.fecha,hoy)===0);
   const porQuien = e => !e.quien ? "hoy" : e.quien===miId ? "por ti, hoy" : `por ${nombreDe(e.quien)}, hoy`;
   const ea=hoyDe(esAgua);
-  if(ea) add(card({icon:"riego",title:"Agua al día",sub:`${ea.tipo==="riego"?"Regada":"Tierra revisada"} ${porQuien(ea)}.`,done:true,who:ea.quien}),true);
+  if(ea) add(card({icon:"riego",title:"Agua al día",sub:`${st.ag?"Agua cambiada":ea.tipo==="riego"?"Regada":"Tierra revisada"} ${porQuien(ea)}.`,done:true,who:ea.quien}),true);
+  else if(st.ag){
+    if(st.mood==="feliz"){
+      const c=card({icon:"riego",title:`${p.nombre} tiene agua limpia`,sub:`El agua se cambia cada ${st.max} días.`,tag:"Al día",tagCls:"ok"});
+      c.append(fila(boton("Ya la cambié igual","alt",()=>guardar("riego","Cambio de agua")))); add(c,false);
+    } else {
+      const c=card({icon:"riego",cls:st.mood==="sed"?"":"pink",title:"Cambio de agua",sub:"Enjuaga el vaso y las raíces y pon agua limpia. Si es de caño, mejor reposada 24 horas.",tag:st.mood==="sed"?"+10":"¡Urgente!",tagCls:st.mood==="sed"?"coin":"due"});
+      c.append(fila(boton("Listo, cambié el agua","",()=>guardar("riego","Cambio de agua"))));
+      const otro=boton(otraPersona()?`Lo hizo ${nombreDe(otraPersona())}`:"Lo hizo otra persona","ghost",()=>formAnotar({tipo:"riego",plantaId:p.id})); c.append(otro);
+      add(c,false);
+    }
+  }
   else if(st.mood==="feliz"){
     const c=card({icon:"riego",title:`${p.nombre} está bien de agua`,sub:`En ${st.t.n.toLowerCase()}, riego cada ${st.max} días como máximo y siempre con la tierra seca.`,tag:"Al día",tagCls:"ok"});
     c.append(fila(boton("Revisar la tierra igual","alt",()=>{ c.querySelector(".btns").remove(); c.querySelector(".msub").textContent="Mete el dedo hasta pasar la primera articulación (3–4 cm). ¿Cómo está?"; c.append(fila(boton("Seca: la regué","",()=>guardar("riego","")),boton("Aún húmeda","alt",()=>guardar("revision","humeda")))); })));
@@ -682,7 +702,7 @@ function renderInicio(){
     const b=boton("Ir a Aprender","pink",()=>irA("aprender")); b.disabled=false; c.append(fila(b)); ap.append(c);
   }
   $("tipsTitle").textContent=`Cómo cuidar a ${p.nombre}`;
-  $("tips").innerHTML=s.tips.map((t,i)=>`<li><i>${i+1}</i><span>${esc(t)}</span></li>`).join("");
+  $("tips").innerHTML=((enAguaDe(p)&&s.tipsAgua)||s.tips).map((t,i)=>`<li><i>${i+1}</i><span>${esc(t)}</span></li>`).join("");
   renderSetup();
 }
 function sinCurso(p){ const c=card({icon:"leccion",title:`Lecciones de ${(ESPECIES[p.especie]||ESPECIES.otra).nombre.split(" (")[0].toLowerCase()}`,sub:"Están en camino. Pídele a Claude que las prepare. Mientras, sus consejos están en Inicio."}); return {done:true,c}; }
@@ -889,7 +909,7 @@ function renderPerfil(){
   $("statgrid").innerHTML=sb(ICON.racha,"var(--sun)",RA.cur,"días aprendiendo")+sb(coinYo(),"var(--coin)",Math.max(0,monedasPer()),"monedas tuyas")+sb(ICON.leccion,"var(--bract)",`${lecs}/${TODAS_LECCIONES.length}`,"lecciones")+sb(ICON.dato,"var(--sun)",`${datos}/${TODOS_DATOS.length}`,"datos curiosos")+sb(ICON.medalla,"var(--gold)",medallas,"medallas tuyas")+sb(ICON.corazon,"var(--bract)",misCuid,"cuidados al jardín");
   const gl=$("gardenList"); gl.innerHTML="";
   plantas.forEach(pl=>{ const st=estadoPlanta(pl), r=el("button","row"); r.type="button";
-    r.innerHTML=`<span class="ri">${miniDe(pl)}</span><span class="rt"><b>${esc(pl.nombre)}</b><span>${esc(esp(pl).nombre)} · Nivel ${nivelDe(pl).i+1}</span></span><span class="mood-pill ${st.mood}">${{feliz:"Feliz",sed:"Sed",agua:"Sedienta",rescate:"¡Rescate!"}[st.mood]}</span><i class="chev"></i>`;
+    r.innerHTML=`<span class="ri">${miniDe(pl)}</span><span class="rt"><b>${esc(pl.nombre)}</b><span>${esc(esp(pl).nombre)} · Nivel ${nivelDe(pl).i+1}</span></span><span class="mood-pill ${st.mood}">${(st.ag?{feliz:"Feliz",sed:"Cambiar agua",agua:"Cambiar agua",rescate:"¡Rescate!"}:{feliz:"Feliz",sed:"Sed",agua:"Sedienta",rescate:"¡Rescate!"})[st.mood]}</span><i class="chev"></i>`;
     r.onclick=()=>{ vibrar(); formPlanta(pl); }; gl.append(r); });
   const se=$("settings"); se.innerHTML="";
   const fila2=(ico,t,sub,fn,tag)=>{ const r=el(fn&&typeof fn==="string"?"a":"button","row"); if(typeof fn==="string"){ r.href=fn; r.target="_blank"; r.rel="noopener"; } else { r.type="button"; if(fn) r.onclick=()=>{ vibrar(); fn(); }; else r.disabled=true; }
@@ -955,7 +975,7 @@ async function guardar(tipo,nota,extra={},plantaId){
   if(!db) return;
   const pid=plantaId||sel, pl=plantas.find(p=>p.id===pid)||planta();
   const e={tipo,nota:nota||"",fecha:new Date().toISOString(),quien:miId||null,plantaId:pid,...extra};
-  const gracias={foto:"Foto guardada en su álbum",dato:"Nuevo dato en tu álbum",riego:`¡Glu glu! ${pl.nombre} te lo agradece`,revision:"Anotado: tierra húmeda, sin regar",plagas:"Patrulla completada",abono:`¡Vitaminas para ${pl.nombre}!`,brotes:"¡Qué emoción, brotes nuevos!",leccion:"Lección completada",poda:"Poda anotada"};
+  const gracias={foto:"Foto guardada en su álbum",dato:"Nuevo dato en tu álbum",riego:enAguaDe(pl)?`¡Agua nueva! ${pl.nombre} te lo agradece`:`¡Glu glu! ${pl.nombre} te lo agradece`,revision:"Anotado: tierra húmeda, sin regar",plagas:"Patrulla completada",abono:`¡Vitaminas para ${pl.nombre}!`,brotes:"¡Qué emoción, brotes nuevos!",leccion:"Lección completada",poda:"Poda anotada"};
   try{
     vibrar([15,30,15]);
     await db.collection("registro").add(e);
@@ -1014,7 +1034,7 @@ const auth=firebase.auth();
 db=firebase.firestore();
 db.enablePersistence({synchronizeTabs:true}).catch(()=>{});
 try{ if(firebase.messaging.isSupported()) messaging=firebase.messaging(); }catch(_){ messaging=null; }
-const VERSION="2026.12.31 · v13";
+const VERSION="2026.12.31 · v14";
 if("serviceWorker" in navigator){
   const habia=!!navigator.serviceWorker.controller; let recargado=false;
   navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(habia&&!recargado){ recargado=true; location.reload(); } });

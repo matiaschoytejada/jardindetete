@@ -50,14 +50,15 @@ const personas = Object.fromEntries((await db.collection("personas").get()).docs
 // estado de agua de cada planta; la más necesitada manda
 const ORDEN = { feliz: 0, sed: 1, agua: 2, rescate: 3 };
 const estados = plantas.map(p => {
-  const max = (ESPECIES[p.especie] || ESPECIES.otra).riego[temp.k];
+  const ag = globalThis.enAguaDe(p);
+  const max = ag ? globalThis.aguaCadaDe(p) : (ESPECIES[p.especie] || ESPECIES.otra).riego[temp.k];
   const de = reg.filter(e => plantaDe(e) === p.id);
   const ult = de.find(esAgua);
   const sinAgua = ult ? entre(ult.fecha, hoy) : 99;
   const animo = sinAgua <= Math.max(0, max - 2) ? "feliz" : sinAgua <= max ? "sed" : sinAgua <= max * 2 ? "agua" : "rescate";
   const aguaHoy = de.some(e => esAgua(e) && entre(e.fecha, hoy) === 0);
   const ultPlagas = de.find(e => e.tipo === "plagas");
-  return { p, max, sinAgua, animo, aguaHoy, plagasToca: !ultPlagas || entre(ultPlagas.fecha, hoy) >= 14 };
+  return { p, ag, max, sinAgua, animo, aguaHoy, plagasToca: !ultPlagas || entre(ultPlagas.fecha, hoy) >= 14 };
 }).sort((a, b) => ORDEN[b.animo] - ORDEN[a.animo] || b.sinAgua - a.sinAgua);
 const peor = estados.find(s => !s.aguaHoy) || estados[0];
 const CUIDADO = ["riego", "revision", "plagas", "abono", "poda", "brotes", "foto"];
@@ -92,6 +93,11 @@ const turnosRiego = finde ? [12, 17, 20] : [19, 20];
 const tocaRiego = !peor.aguaHoy && peor.animo !== "feliz";
 
 function avisoRiego(c) {
+  if (peor.ag) {
+    const n = peor.p.nombre, ult = SLOT === 20, ptxt = peor.animo === "sed" ? "ya toca" : `${sinAguaTxt(peor.sinAgua)} sin cambio`;
+    if (ult) return { title: `Último recordatorio: el agua de ${n} 💧`, body: `Antes de dormir, ${c}: enjuaga el vaso y ponle agua limpia.`, tag: "agua" };
+    return { title: `${c}, hay que cambiarle el agua a ${n} 💧`, body: `${ptxt[0].toUpperCase() + ptxt.slice(1)}. Enjuaga el vaso y pon agua limpia (mejor reposada 24 h).`, tag: "agua" };
+  }
   const n = peor.p.nombre, ella = n === "Ciruquis", urgente = peor.animo !== "sed";
   const primero = SLOT === turnosRiego[0], ultimo = SLOT === 20;
   if (ultimo) return { title: ella ? `Último recordatorio: sigo esperando mi agüita 🥺` : `Último recordatorio: ${n} espera su agüita 🥺`, body: `Antes de dormir, una revisadita a la tierra, ${c}.`, tag: "agua" };

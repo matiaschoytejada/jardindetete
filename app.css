@@ -519,3 +519,4 @@ a.row{color:inherit;text-decoration:none;font-weight:inherit}
 .toast.t-err{border-color:var(--bad)} .toast.t-err .ti2{background:var(--bad);color:#fff}
 .toast.t-info{border-color:var(--plum)} .toast.t-info .ti2{background:#6B1D4F;color:#fff}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.field label.chk{display:flex;gap:.6rem;align-items:center;font-weight:800;cursor:pointer}.field label.chk input{width:1.2rem;height:1.2rem;accent-color:var(--plum,#6b3a7a)}

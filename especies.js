@@ -76,7 +76,12 @@
     ]
   },
   romero: {
-    nombre: "Romero", forma: "romero",
+    nombre: "Romero", forma: "romero", aguaCada: 3,
+    tipsAgua: [
+      "Esqueje en agua: cambia el agua cada 2–3 días y cubre solo la base del tallo.",
+      "Luz brillante sin sol fuerte directo. Las raíces tardan unas 3–6 semanas.",
+      "Cuando las raíces midan 2–3 cm, pásalo a tierra suelta con arena o perlita."
+    ],
     riego: { verano: 6, primavera: 9, otono: 12, invierno: 16 }, abono: 60,
     tips: [
       "Ama el sol directo: mínimo 6 horas. Con poca luz se estira y se debilita.",
@@ -85,7 +90,7 @@
     ]
   },
   cafe: {
-    nombre: "Café (cafeto)", forma: "cafe",
+    nombre: "Café (cafeto)", forma: "cafe", aguaCada: 5,
     riego: { verano: 4, primavera: 6, otono: 8, invierno: 10 }, abono: 30,
     tips: [
       "Luz brillante pero filtrada: el sol directo fuerte le quema y le pone marrones las hojas.",
@@ -94,7 +99,7 @@
     ]
   },
   bambu: {
-    nombre: "Bambú de la suerte", forma: "bambu",
+    nombre: "Bambú de la suerte", forma: "bambu", aguaCada: 7,
     riego: { verano: 7, primavera: 8, otono: 10, invierno: 12 }, abono: 75,
     tips: [
       "Luz indirecta brillante: el sol directo le amarillea las hojas.",
@@ -103,7 +108,7 @@
     ]
   },
   otra: {
-    nombre: "Otra planta", forma: "hojas",
+    nombre: "Otra planta", forma: "hojas", aguaCada: 5,
     riego: { verano: 5, primavera: 7, otono: 9, invierno: 12 }, abono: 30,
     tips: [
       "Haz la prueba del dedo antes de regar.",
@@ -119,3 +124,7 @@
   if (m === 5) return { k: "otono", n: "Otoño", crece: false };
   return { k: "invierno", n: "Invierno", crece: false };
 };
+
+/* ¿Vive en agua? El bambú de la suerte sí por defecto; en otras plantas se marca al editarla (esqueje). */
+(typeof self !== "undefined" ? self : globalThis).enAguaDe = function (p) { return p.enAgua != null ? !!p.enAgua : p.especie === "bambu"; };
+(typeof self !== "undefined" ? self : globalThis).aguaCadaDe = function (p) { return (ESPECIES[p.especie] || ESPECIES.otra).aguaCada || 5; };
