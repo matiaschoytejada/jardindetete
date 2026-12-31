@@ -76,7 +76,7 @@ const SHOP = [
    svg:'<svg viewBox="0 0 40 40"><path d="M10 16h20l-2 20H12z" fill="var(--gold)" stroke="#9C7A00" stroke-width="1.5"/><path d="M10 20L2 10" stroke="#9C7A00" stroke-width="3.5" stroke-linecap="round"/><path d="M30 20q9 4 0 11" stroke="#9C7A00" stroke-width="2.5" fill="none"/></svg>'}
 ];
 
-const LESSONS = [
+const LESSONS_BUGA = [
   {id:"bractea",q:"Lo fucsia que parece pétalo en la bugambilia es…",o:["Una bráctea, una hoja de color","La flor verdadera","Un fruto"],a:0,e:"Es una bráctea. La flor verdadera es la florecita blanca del centro."},
   {id:"dedo",q:"¿Cuándo toca regar?",o:["Todos los días sin falta","Cuando la tierra está seca a 3–4 cm","Cuando ya se cayeron las hojas"],a:1,e:"Mete el dedo hasta pasar la primera articulación: si está seco, toca agua."},
   {id:"plato",q:"Después de regar, el agua del plato…",o:["Se deja para que tome después","Se vacía en unos 10 minutos","Se le agrega más"],a:1,e:"El agua estancada pudre las raíces y atrae mosquitas y zancudos."},
@@ -91,8 +91,8 @@ const LESSONS = [
   {id:"bracteas-tierra",q:"Las brácteas caídas sobre la tierra…",o:["Se dejan como abono","Se recogen para evitar hongos y mosquitas","Se entierran"],a:1,e:"Con la humedad de Lima se pudren rápido."}
 ];
 
-/* datos curiosos: cada planta trae los suyos; nuevas plantas se agregan aquí */
-const DATOS = [
+/* datos curiosos de la bugambilia (los de las demás plantas están en CURSOS, más abajo) */
+const DATOS_BUGA = [
   {id:"nombre",t:"Se llama así por un explorador",x:"Su nombre homenajea a Louis Antoine de Bougainville, el navegante francés que dio la vuelta al mundo entre 1766 y 1769."},
   {id:"baret",t:"Una mujer disfrazada la encontró",x:"En esa expedición viajaba Jeanne Baret, vestida de hombre para poder ir como asistente del botánico. Se le atribuye haber recolectado la bugambilia en Brasil, y fue la primera mujer en dar la vuelta al mundo."},
   {id:"peru",t:"Es sudamericana, como nosotros",x:"Es nativa de Sudamérica. Hasta hay una especie llamada Bougainvillea peruviana, que crece silvestre en Perú y Ecuador."},
@@ -110,6 +110,80 @@ const DATOS = [
   {id:"bonsai",t:"También se hace bonsái",x:"Como aguanta bien la poda y el tronco se pone grueso y retorcido, es una de las plantas con flor favoritas para bonsái."},
   {id:"lima",t:"Le encanta el clima de Lima",x:"Como en Lima no hiela, puede estar afuera todo el año. Por eso se ve tanto en muros, parques y balcones limeños."}
 ];
+
+/* ---------- cursos por planta: cada especie trae sus lecciones y sus datos curiosos ---------- */
+const LESSONS_ROMERO = [
+  {id:"ro-sol",q:"¿Cuánta luz necesita el romero?",o:["Sombra casi todo el día","Mínimo 6 horas de sol directo","Solo luz de lámpara"],a:1,e:"Es una planta del Mediterráneo y pide mucho sol. Con poca luz se estira y se debilita."},
+  {id:"ro-agua",q:"¿Qué es lo que más daña al romero?",o:["La falta de abono","El exceso de agua","El viento"],a:1,e:"Odia tener las raíces mojadas. Se riega solo cuando la tierra está seca a 3–4 cm."},
+  {id:"ro-tierra",q:"¿Qué tierra le gusta?",o:["Pesada y siempre húmeda","Suelta, con arena o perlita, que drene rápido","Solo tierra de hoja"],a:1,e:"Prefiere suelos pobres y sueltos, parecidos a las laderas rocosas de donde viene."},
+  {id:"ro-poda",q:"Para que el romero se ramifique, se cortan…",o:["Las puntas tiernas, unos 3–5 cm","Las ramas hasta la madera dura","Las raíces"],a:0,e:"Despuntar hace que saque más ramitas. Si cortas hasta la madera vieja, casi nunca rebrota."},
+  {id:"ro-cosecha",q:"¿Cuánto se puede cosechar para cocinar de una sola vez?",o:["Hasta un tercio de la planta","Toda la planta","Solo la madera dura"],a:0,e:"Así la planta se recupera rápido y sigue creciendo."},
+  {id:"ro-esqueje",q:"Un esqueje de romero en agua suele tardar en echar raíces…",o:["Un par de días","De 3 a 6 semanas, a veces más","No echa raíces nunca"],a:1,e:"Es lento. Si las hojas siguen verdes y firmes, hay que tener paciencia."},
+  {id:"ro-cambio",q:"Si el esqueje está en agua, hay que cambiarla…",o:["Cada 2 o 3 días","Una vez al año","Nunca, solo se rellena"],a:0,e:"El agua limpia evita que la base del tallo se pudra."},
+  {id:"ro-abono",q:"¿Cuánto abono necesita el romero?",o:["Mucho, cada semana","Muy poco, casi nada","Solo en invierno y fuerte"],a:1,e:"Prefiere suelos pobres. Demasiado abono le da hojas blandas y menos aroma."},
+  {id:"ro-mascotas",q:"El romero fresco, en cantidades normales, para perros y gatos es…",o:["Considerado no tóxico","Muy venenoso","Mortal"],a:0,e:"No se considera tóxico, pero el aceite concentrado puede caerles mal. Mejor que no se lo coman."}
+];
+const DATOS_ROMERO = [
+  {id:"ro-nombre",t:"Su nombre viene del mar",x:"Rosmarinus viene del latín y significa rocío del mar, porque crece cerca de las costas del Mediterráneo."},
+  {id:"ro-recuerdo",t:"La planta del recuerdo",x:"Desde la Antigüedad se asoció con la memoria. En Grecia, los estudiantes se ponían ramitas al estudiar, y Shakespeare lo menciona como símbolo del recuerdo en Hamlet."},
+  {id:"ro-salvia",t:"Ahora es una salvia",x:"Hace pocos años los botánicos lo reclasificaron: su nombre científico actual es Salvia rosmarinus, porque es de la familia de las salvias."},
+  {id:"ro-familia",t:"Es prima de la menta",x:"Pertenece a la familia de las lamiáceas, igual que la menta, la lavanda, el orégano y la albahaca."},
+  {id:"ro-flores",t:"Sus flores son azules",x:"Echa florecitas azules o lilas que las abejas adoran, y pueden aparecer varias veces al año."},
+  {id:"ro-aroma",t:"El aroma está en sus hojas",x:"Sus hojas guardan aceites esenciales. Al rozarlas o frotarlas, se liberan y huelen más fuerte."},
+  {id:"ro-vida",t:"Puede vivir décadas",x:"Es un arbusto leñoso y, bien cuidado, puede vivir más de 20 años."},
+  {id:"ro-lima",t:"Le sienta bien el sol limeño",x:"Con mucho sol y tierra que drene, aguanta bien en balcones de Lima, donde no hiela."}
+];
+
+const LESSONS_CAFE = [
+  {id:"ca-luz",q:"¿Qué luz prefiere el café?",o:["Sol fuerte directo todo el día","Luz brillante pero filtrada","Oscuridad total"],a:1,e:"En su tierra de origen crece a la sombra de árboles más altos. El sol directo fuerte le quema las hojas."},
+  {id:"ca-hojas",q:"Bordes o puntas marrones en las hojas suelen indicar…",o:["Aire seco, sol fuerte o falta de riego","Que está muy feliz","Que necesita agua del plato"],a:0,e:"Ya les pasó con las hojas marrones que cortaron. Revisa la luz y la humedad."},
+  {id:"ca-agua",q:"¿Cómo le gusta la tierra?",o:["Seca como un desierto","Ligeramente húmeda, sin encharcar","Con agua en el plato siempre"],a:1,e:"Riega cuando los primeros 2 cm estén secos y vacía el plato."},
+  {id:"ca-acida",q:"El café rinde mejor en una tierra…",o:["Ligeramente ácida","Muy alcalina, con cal","Pura arena"],a:0,e:"Le gusta un pH algo ácido, más o menos entre 6 y 6,5."},
+  {id:"ca-humedad",q:"Para darle la humedad que le gusta…",o:["Rociarla de vez en cuando y evitar corrientes de aire","Taparla siempre con plástico","Ponerla junto al aire acondicionado"],a:0,e:"Es una planta tropical y no soporta bien el aire seco."},
+  {id:"ca-flores",q:"Las flores del café son…",o:["Blancas y de perfume parecido al jazmín","Rojas y sin olor","Azules"],a:0,e:"Duran apenas unos días, y de ellas salen luego los frutos."},
+  {id:"ca-cereza",q:"El fruto del café, antes de tostarse, se llama…",o:["Cereza","Bellota","Nuez"],a:0,e:"Es una cereza roja. Dentro lleva normalmente dos semillas, que son los granos de café."},
+  {id:"ca-tiempo",q:"Un cafeto nacido de semilla suele tardar en dar flores…",o:["Unas semanas","Unos 3 o 4 años","Más de 30 años"],a:1,e:"Hay que tener paciencia. En maceta, adentro, puede costarle más."},
+  {id:"ca-mascotas",q:"¿Es seguro si Popeye o Zoe lo muerden?",o:["No: tiene cafeína y es tóxico si lo comen","Sí, es comestible","Solo las flores son tóxicas"],a:0,e:"Hojas y frutos contienen cafeína, que es peligrosa para gatos y perros. Hay que dejarla fuera de su alcance."}
+];
+const DATOS_CAFE = [
+  {id:"ca-origen",t:"Nació en Etiopía",x:"El café es originario de las montañas de Etiopía. Según la leyenda, un pastor de cabras llamado Kaldi notó que sus animales se ponían muy activos al comer sus frutos."},
+  {id:"ca-especies",t:"Hay más de 100 especies",x:"El género Coffea tiene más de 100 especies, aunque casi todo el café del mundo viene de dos: la arábica y la robusta."},
+  {id:"ca-peru",t:"El Perú es país cafetalero",x:"El café se cultiva en regiones como Junín, Cajamarca, San Martín, Amazonas y Cusco, y el Perú es uno de los productores importantes de América Latina."},
+  {id:"ca-verde",t:"El grano es verde",x:"Antes de tostarse, el grano del café es verde. Se vuelve marrón y huele a café recién con el tostado."},
+  {id:"ca-gardenia",t:"Es prima de la gardenia",x:"Pertenece a la familia de las rubiáceas, la misma de la gardenia, por eso sus hojas brillantes se parecen."},
+  {id:"ca-defensa",t:"La cafeína es su defensa",x:"Se cree que la planta produce cafeína para defenderse de insectos y hasta de otras plantas que compiten por su espacio."},
+  {id:"ca-madura",t:"La cereza madura despacio",x:"El fruto tarda varios meses en madurar desde la flor y se cosecha cuando está rojo."},
+  {id:"ca-arbol",t:"Es un arbolito",x:"En la naturaleza, un cafeto puede llegar a medir varios metros. En las fincas se poda para mantenerlo más bajo y que sea más fácil cosechar."}
+];
+
+const LESSONS_BAMBU = [
+  {id:"ba-nombre",q:"El bambú de la suerte en realidad es…",o:["Un bambú verdadero","Una Dracaena, pariente de la planta del dragón","Un tipo de cactus"],a:1,e:"No es bambú verdadero: es Dracaena sanderiana. Su tallo con nudos solo se le parece."},
+  {id:"ba-agua",q:"Si vive en agua, el agua se cambia…",o:["Cada 1 o 2 semanas","Una vez al año","Nunca, solo se rellena"],a:0,e:"El agua limpia evita malos olores y que se pudra la base del tallo."},
+  {id:"ba-cloro",q:"El agua de caño tiene cloro. Para el bambú conviene…",o:["Dejarla reposar 24 horas antes de usarla","Usarla hirviendo","Mezclarla con abono"],a:0,e:"El reposo ayuda a que el cloro se evapore, y las hojas se amarillean menos."},
+  {id:"ba-nivel",q:"¿Hasta dónde debe llegar el agua?",o:["Cubrir las raíces, unos 2 o 3 cm","Cubrir toda la planta","Solo mojar la punta"],a:0,e:"Basta con que cubra las raíces, sin tapar las hojas."},
+  {id:"ba-luz",q:"¿Qué luz prefiere?",o:["Sol directo fuerte","Luz indirecta brillante","Oscuridad total"],a:1,e:"El sol directo le quema las hojas y las pone amarillas."},
+  {id:"ba-amarillo",q:"Un tallo que se pone amarillo y blando suele indicar…",o:["Pudrición por agua sucia o en exceso","Que está creciendo mucho","Que necesita más sol"],a:0,e:"Hay que sacarlo, cortar la parte dañada y cambiar el agua."},
+  {id:"ba-abono",q:"¿Cuánto abono necesita?",o:["Muy poco: unas gotas diluidas cada 2 o 3 meses","Mucho, cada semana","Ninguno, nunca"],a:0,e:"El exceso de abono le quema las raíces."},
+  {id:"ba-mascotas",q:"¿Es seguro si Popeye lo muerde?",o:["No: es tóxico para gatos y perros","Sí, totalmente","Solo si está seco"],a:0,e:"Las dracaenas tienen saponinas que irritan y pueden causar vómitos. Mejor dejarlo fuera de su alcance."}
+];
+const DATOS_BAMBU = [
+  {id:"ba-esparrago",t:"Es pariente del espárrago",x:"Pertenece a la familia de las asparagáceas, la misma del espárrago, y no a la de los bambúes, que son pastos."},
+  {id:"ba-africa",t:"Viene de África central",x:"Es originario de la zona de Camerún. Su nombre en inglés, lucky bamboo, lo ganó por su fama de traer suerte."},
+  {id:"ba-feng",t:"Cada cantidad de tallos tiene significado",x:"En el feng shui se cree que trae buena suerte, y la cantidad de tallos importa. Por ejemplo, tres tallos representan felicidad, riqueza y larga vida."},
+  {id:"ba-espiral",t:"Los tallos en espiral se hacen con luz",x:"Los productores logran las espirales girando la planta con respecto a la luz, porque los tallos crecen hacia ella."},
+  {id:"ba-enagua",t:"Vive años en agua",x:"Puede pasar años creciendo solo en agua con piedritas, si el agua se cambia seguido."},
+  {id:"ba-esqueje",t:"Se reproduce por esquejes",x:"Un tallo cortado puede echar raíces en agua y dar una planta nueva."},
+  {id:"ba-real",t:"El bambú de verdad es un pasto gigante",x:"Algunas especies de bambú verdadero pueden crecer casi un metro en un solo día, entre las plantas que más rápido crecen."}
+];
+
+const CURSOS = {
+  bugambilia:{lessons:LESSONS_BUGA, datos:DATOS_BUGA},
+  romero:{lessons:LESSONS_ROMERO, datos:DATOS_ROMERO},
+  cafe:{lessons:LESSONS_CAFE, datos:DATOS_CAFE},
+  bambu:{lessons:LESSONS_BAMBU, datos:DATOS_BAMBU}
+};
+const TODAS_LECCIONES = Object.values(CURSOS).flatMap(c=>c.lessons);
+const TODOS_DATOS = Object.values(CURSOS).flatMap(c=>c.datos);
 
 Object.assign(ICON, {
   inicio:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l9 7.5V21h-6v-6H9v6H3V10.5z"/></svg>',
@@ -169,7 +243,7 @@ const PRACTICA_EXTRA = [
   {id:"p-longeva",q:"¿Cuánto puede vivir una bugambilia bien cuidada?",o:["Un par de meses","Un año","Varias décadas"],a:2,e:"Con cuidados, puede acompañarte muchísimos años."},
   {id:"p-plato",q:"¿Qué pasa si dejas agua en el plato de la maceta por días?",o:["Las raíces pueden pudrirse","La planta crece más rápido","Nada"],a:0,e:"Además atrae mosquitas y zancudos."}
 ];
-const PRACTICA = () => LESSONS.concat(PRACTICA_EXTRA);
+const PRACTICA = () => TODAS_LECCIONES.concat(PRACTICA_EXTRA);
 const JUEGO_ESPECIES = ["bugambilia","suculenta","potus","sansevieria","orquidea","helecho"];
 
 Object.assign(ICON, {

@@ -135,6 +135,11 @@ function copaSVG(forma,lvl){
     const cereza=(x,y)=>`<circle cx="${x}" cy="${y}" r="4.2" fill="#C4262E"/><circle cx="${x-1.2}" cy="${y-1.4}" r="1.2" fill="#F08A8F" opacity=".8"/>`;
     return `<path d="M100 146 L100 70" stroke="#8B7355" stroke-width="4" stroke-linecap="round"/>`+hoja(100,76,0,1.05)+hoja(100,100,-62,.95)+hoja(100,100,62,.95)+hoja(100,124,-68,.85)+hoja(100,124,68,.85)+(lvl>=2?[[84,104],[116,104],[88,126],[112,126]].map(([x,y])=>cereza(x,y)).join(""):"");
   }
+  if(forma==="bambu"){
+    const cana=(x,h,c)=>`<path d="M${x} 146 L${x} ${146-h}" stroke="${c}" stroke-width="7" stroke-linecap="round"/>`+[0.3,0.55,0.8].map(f=>`<path d="M${x-5} ${146-h*f} h10" stroke="#2F7A3A" stroke-width="2.4" stroke-linecap="round"/>`).join("");
+    const hoja=(x,y,r)=>`<g transform="translate(${x} ${y}) rotate(${r})"><path d="M0 0 C-6 -8 -5 -22 0 -34 C5 -22 6 -8 0 0Z" fill="#4FA85F"/></g>`;
+    return cana(88,78,"#7CC070")+cana(100,100,"#6DB863")+cana(113,86,"#7CC070")+hoja(100,46,0)+hoja(100,50,-45)+hoja(100,50,45)+hoja(88,68,-60)+hoja(113,60,55)+(lvl>=2?hoja(88,72,-20)+hoja(113,64,22):"");
+  }
   // hojas (potus, monstera, otra)
   const hoja=(x,y,r,s)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path d="M0 0 C-16 -10 -16 -32 0 -40 C16 -32 16 -10 0 0Z" fill="${L}"/><path d="M0 -3 V-36" stroke="#2F6E4A" stroke-width="1.6"/></g>`;
   return `<path d="M100 146 C96 120 90 104 84 92 M100 146 C104 118 112 102 120 90 M100 146 C100 124 100 108 100 84" stroke="#4E7A3A" stroke-width="3" fill="none"/>`+hoja(84,94,-30,1)+hoja(120,92,30,1)+hoja(100,86,0,1.1)+hoja(70,122,-60,.85)+hoja(132,122,60,.85)+(lvl>=2?hoja(62,100,-50,.7)+hoja(140,100,50,.7):"");
@@ -204,8 +209,8 @@ function rotMensajes(){
   out.push(st.mood==="feliz" ? `${p.nombre} está feliz y bien hidratada.` : st.mood==="sed" ? `${p.nombre} pronto tendrá sed.` : `${p.nombre} necesita agua hoy.`);
   out.push(R.cur>0 ? (R.todayActive ? `Racha del jardín: ${R.cur} día${R.cur===1?"":"s"}. Hoy ya está a salvo.` : `Racha del jardín: ${R.cur} día${R.cur===1?"":"s"}. Un cuidado de cualquiera la salva.`) : "Un cuidado de hoy enciende la racha del jardín.");
   if(!RA.todayActive) out.push(RA.cur>0?`Llevas ${RA.cur} día${RA.cur===1?"":"s"} aprendiendo. La lección de hoy te espera.`:"Tu lección de hoy te espera en Aprender.");
-  const vistos=new Set(misAprend().filter(e=>e.tipo==="dato").map(e=>e.nota));
-  if(vistos.size<DATOS.length&&RA.todayActive) out.push("Mañana hay otro dato curioso para tu álbum.");
+  const Cu=CURSOS[p.especie], vistos=new Set(misAprend().filter(e=>e.tipo==="dato").map(e=>e.nota));
+  if(Cu&&Cu.datos.some(d=>!vistos.has(d.id))&&RA.todayActive) out.push("Mañana hay otro dato curioso para tu álbum.");
   const tips=esp(p).tips; out.push(tips[Math.floor(Date.now()/864e5)%tips.length]);
   if(plantas.length>1) out.push(`Tu jardín tiene ${plantas.length} plantas. Cámbialas desde arriba.`);
   return out;
@@ -669,40 +674,47 @@ function renderInicio(){
   }
   pend.forEach((c,i)=>{ c.style.animationDelay=(i*60)+"ms"; box.append(c); }); hechas.forEach(c=>box.append(c));
   $("missionCount").textContent=`${hechas.length} de ${hechas.length+pend.length} hechas`;
-  const lecHoy=misAprend().some(e=>e.tipo==="leccion"&&daysBetween(e.fecha,hoy)===0), datHoy=misAprend().some(e=>e.tipo==="dato"&&daysBetween(e.fecha,hoy)===0);
+  const CuI=CURSOS[p.especie], idsL=new Set((CuI?CuI.lessons:[]).map(l=>l.id)), idsD=new Set((CuI?CuI.datos:[]).map(d=>d.id));
+  const lecHoy=!CuI||misAprend().some(e=>e.tipo==="leccion"&&idsL.has(e.nota)&&daysBetween(e.fecha,hoy)===0), datHoy=!CuI||misAprend().some(e=>e.tipo==="dato"&&idsD.has(e.nota)&&daysBetween(e.fecha,hoy)===0);
   const ap=$("learnLink"); ap.innerHTML="";
   if(!(lecHoy&&datHoy)){
-    const c=card({icon:"aprender",cls:"pink",title:"Tu momento de aprender",sub:`${!lecHoy&&!datHoy?"Lección y dato curioso":!lecHoy?"Lección":"Dato curioso"} de hoy · suma a tus monedas personales`});
+    const c=card({icon:"aprender",cls:"pink",title:"Tu momento de aprender",sub:`${!lecHoy&&!datHoy?"Lección y dato curioso":!lecHoy?"Lección":"Dato curioso"} de ${p.nombre} · suma a tus monedas personales`});
     const b=boton("Ir a Aprender","pink",()=>irA("aprender")); b.disabled=false; c.append(fila(b)); ap.append(c);
   }
   $("tipsTitle").textContent=`Cómo cuidar a ${p.nombre}`;
   $("tips").innerHTML=s.tips.map((t,i)=>`<li><i>${i+1}</i><span>${esc(t)}</span></li>`).join("");
   renderSetup();
 }
+function sinCurso(p){ const c=card({icon:"leccion",title:`Lecciones de ${(ESPECIES[p.especie]||ESPECIES.otra).nombre.split(" (")[0].toLowerCase()}`,sub:"Están en camino. Pídele a Claude que las prepare. Mientras, sus consejos están en Inicio."}); return {done:true,c}; }
 function leccionCard(){
-  const hoy=new Date();
-  if(misAprend().some(e=>e.tipo==="leccion"&&daysBetween(e.fecha,hoy)===0)) return {done:true,c:card({icon:"leccion",title:"Lección del día",sub:"¡Completada! Mañana Ciruquis te enseña otra cosa.",done:true})};
+  const hoy=new Date(), p=planta(), Cu=CURSOS[p.especie];
+  if(!Cu) return sinCurso(p);
+  const nombreEsp=(ESPECIES[p.especie]||ESPECIES.otra).nombre.split(" (")[0], ids=new Set(Cu.lessons.map(l=>l.id));
+  if(misAprend().some(e=>e.tipo==="leccion"&&ids.has(e.nota)&&daysBetween(e.fecha,hoy)===0)) return {done:true,c:card({icon:"leccion",title:`Lección de ${p.nombre}`,sub:`¡Completada! Mañana ${p.nombre} te enseña otra cosa.`,done:true})};
   const vistas=new Set(misAprend().filter(e=>e.tipo==="leccion"&&e.ok!==false).map(e=>e.nota));
-  const pend=LESSONS.filter(l=>!vistas.has(l.id)), pool=pend.length?pend:LESSONS;
+  const pend=Cu.lessons.filter(l=>!vistas.has(l.id)), pool=pend.length?pend:Cu.lessons;
   const L=pool[Math.floor(day(hoy)/864e5)%pool.length];
-  const c=card({icon:"leccion",cls:"pink",title:"Lección del día",sub:`Bugambilia · ${LESSONS.length-pend.length} de ${LESSONS.length} aprendidas`,tag:"+5",tagCls:"coin",coin:"yo"});
+  const c=card({icon:"leccion",cls:"pink",title:`Lección de ${p.nombre}`,sub:`${nombreEsp} · ${Cu.lessons.length-pend.length} de ${Cu.lessons.length} aprendidas`,tag:"+5",tagCls:"coin",coin:"yo"});
   const q=el("div","q"); q.textContent=L.q; const opts=el("div","opts");
   L.o.forEach((t,i)=>{ const b=el("button","opt"); b.type="button"; b.textContent=t; b.disabled=!db||!puedeEscribir;
     b.onclick=()=>{ vibrar(); const ok=i===L.a; opts.querySelectorAll(".opt").forEach((x,j)=>{ x.disabled=true; if(j===L.a) x.classList.add("right"); }); if(!ok){ b.classList.add("wrong"); vibrar([30,40,30]); }
       const ex=el("div","explain"+(ok?"":" no")); ex.textContent=(ok?"¡Correcto! ":"Casi. ")+L.e; c.append(ex);
-      setTimeout(()=>guardar("leccion",L.id,{ok},"ciruquis"),1700); };
+      setTimeout(()=>guardar("leccion",L.id,{ok},p.id),1700); };
     opts.append(b); });
   c.append(q,opts); return {done:false,c};
 }
 function datoCard(){
-  const hoy=new Date(), hoyDato=misAprend().find(e=>e.tipo==="dato"&&daysBetween(e.fecha,hoy)===0);
+  const hoy=new Date(), p=planta(), Cu=CURSOS[p.especie];
+  if(!Cu) return {done:true,c:null};
+  const ids=new Set(Cu.datos.map(d=>d.id)), nombreEsp=(ESPECIES[p.especie]||ESPECIES.otra).nombre.split(" (")[0].toLowerCase();
+  const hoyDato=misAprend().find(e=>e.tipo==="dato"&&ids.has(e.nota)&&daysBetween(e.fecha,hoy)===0);
   const vistos=new Set(misAprend().filter(e=>e.tipo==="dato").map(e=>e.nota));
   const caja=D=>{ const f=el("div","factbox"); f.innerHTML="<b></b><span></span>"; f.querySelector("b").textContent=D.t; f.querySelector("span").textContent=D.x; return f; };
-  if(hoyDato){ const D=DATOS.find(d=>d.id===hoyDato.nota); const c=card({icon:"dato",title:"Dato curioso del día",sub:"Guardado en tu álbum.",done:true}); if(D) c.append(caja(D)); return {done:true,c}; }
-  const pend=DATOS.filter(d=>!vistos.has(d.id));
-  if(!pend.length) return {done:true,c:card({icon:"dato",title:"¡Álbum completo!",sub:"Ya conoces todos los datos de la bugambilia.",done:true})};
-  const D=pend[0], c=card({icon:"dato",cls:"sun",title:"Dato curioso del día",sub:`${DATOS.length-pend.length} de ${DATOS.length} en tu álbum`,tag:"+3",tagCls:"coin",coin:"yo"});
-  c.append(caja(D),fila(boton("¡No lo sabía!","",()=>guardar("dato",D.id,{sabia:false},"ciruquis")),boton("Ya lo sabía","alt",()=>guardar("dato",D.id,{sabia:true},"ciruquis"))));
+  if(hoyDato){ const D=Cu.datos.find(d=>d.id===hoyDato.nota); const c=card({icon:"dato",title:`Dato curioso de ${p.nombre}`,sub:"Guardado en tu álbum.",done:true}); if(D) c.append(caja(D)); return {done:true,c}; }
+  const pend=Cu.datos.filter(d=>!vistos.has(d.id));
+  if(!pend.length) return {done:true,c:card({icon:"dato",title:"¡Álbum completo!",sub:`Ya conoces todos los datos del ${nombreEsp}.`,done:true})};
+  const D=pend[0], c=card({icon:"dato",cls:"sun",title:`Dato curioso de ${p.nombre}`,sub:`${Cu.datos.length-pend.length} de ${Cu.datos.length} en tu álbum`,tag:"+3",tagCls:"coin",coin:"yo"});
+  c.append(caja(D),fila(boton("¡No lo sabía!","",()=>guardar("dato",D.id,{sabia:false},p.id)),boton("Ya lo sabía","alt",()=>guardar("dato",D.id,{sabia:true},p.id))));
   return {done:false,c};
 }
 
@@ -723,8 +735,10 @@ function renderAprender(){
   top.append(rachaCard(RA,HITOS_A,{titulo:n=>n===1?"día aprendiendo seguido":"días aprendiendo seguidos",vacio:"Haz la lección o el dato de hoy para empezar tu racha de aprendizaje.",pendiente:"Todavía no aprendes nada hoy. La lección o el dato mantienen tu racha.",listo:"¡Hoy ya aprendiste algo!",protector:n=>`Tienes ${n} protector${n>1?"es":""}.`}));
   top.querySelectorAll(".smsg").forEach(p=>p.textContent=p.textContent.replace("ganan","ganas"));
   const hoyBox=$("learnToday"); hoyBox.innerHTML="";
+  const pAct=planta(), espAct=(ESPECIES[pAct.especie]||ESPECIES.otra).nombre.split(" (")[0];
+  $("learnSub").textContent=`Aprendiendo con ${pAct.nombre} (${espAct.toLowerCase()}). Para cambiar de planta, toca su nombre arriba.`;
   const lec=leccionCard(), dat=datoCard();
-  [lec,dat].sort((a,b)=>a.done-b.done).forEach(x=>hoyBox.append(x.c));
+  [lec,dat].filter(x=>x.c).sort((a,b)=>a.done-b.done).forEach(x=>hoyBox.append(x.c));
   $("learnCoins").innerHTML=`${coinIn(coinYo())} ${Math.max(0,monedasPer())} tuyas`;
   const box=$("course"); box.innerHTML="";
   const aprendidas=new Set(misAprend().filter(e=>e.tipo==="leccion"&&e.ok!==false).map(e=>e.nota));
@@ -732,15 +746,15 @@ function renderAprender(){
   if(!especies.includes("bugambilia")) especies.unshift("bugambilia");
   especies.forEach((k,ui)=>{
     const s=ESPECIES[k]||ESPECIES.otra, quien=plantas.filter(p=>p.especie===k).map(p=>p.nombre).join(", ");
-    const u=el("div","unit"+(k==="bugambilia"?"":" green"));
-    if(k==="bugambilia"){
-      const hechas=LESSONS.filter(l=>aprendidas.has(l.id)).length;
-      u.innerHTML=`<div><small>Unidad ${ui+1}${quien?" · "+esc(quien):""}</small><b>${esc(s.nombre)}</b></div><div class="count">${hechas}/${LESSONS.length}</div>`; box.append(u);
+    const u=el("div","unit"+(k==="bugambilia"?"":" green")), Cu=CURSOS[k];
+    if(Cu){
+      const hechas=Cu.lessons.filter(l=>aprendidas.has(l.id)).length;
+      u.innerHTML=`<div><small>Unidad ${ui+1}${quien?" · "+esc(quien):""}</small><b>${esc(s.nombre)}</b></div><div class="count">${hechas}/${Cu.lessons.length}</div>`; box.append(u);
       const path=el("div","path"); let marcado=false;
-      LESSONS.forEach((l,i)=>{ const done=aprendidas.has(l.id), next=!done&&!marcado; if(next) marcado=true;
+      Cu.lessons.forEach((l,i)=>{ const done=aprendidas.has(l.id), next=!done&&!marcado; if(next) marcado=true;
         const n=el("div","node"+(done?" done":next?" next":" lockd")); n.style.paddingLeft=[0,40,72,40][i%4]+"px";
         n.innerHTML=`<i>${done?ICON.leccion:next?ICON.dato:ICON.candado}</i><span></span>`;
-        n.querySelector("span").textContent=done?l.q.replace(/…$/,""):next?"Siguiente: te espera arriba, en Para hoy":`Lección ${i+1}`; path.append(n); });
+        n.querySelector("span").textContent=done?l.q.replace(/…$/,""):next?(k===pAct.especie?"Siguiente: te espera arriba, en Para hoy":"Siguiente lección"):`Lección ${i+1}`; path.append(n); });
       box.append(path);
     } else {
       u.innerHTML=`<div><small>Unidad ${ui+1}${quien?" · "+esc(quien):""}</small><b>${esc(s.nombre)}</b></div><div class="count">${ICON.candado}</div>`; u.querySelector(".count svg").style.width="24px";
@@ -749,11 +763,12 @@ function renderAprender(){
     }
   });
   const al=$("album"); al.innerHTML="";
-  const vistos=new Set(misAprend().filter(e=>e.tipo==="dato").map(e=>e.nota));
-  DATOS.filter(d=>vistos.has(d.id)).forEach(d=>{ const det=el("details","fact"); det.innerHTML=`<summary>${ICON.dato}<span></span></summary><p></p>`; det.querySelector("span").textContent=d.t; det.querySelector("p").textContent=d.x; det.ontoggle=()=>vibrar(8); al.append(det); });
-  const faltan=DATOS.length-vistos.size;
+  const vistos=new Set(misAprend().filter(e=>e.tipo==="dato").map(e=>e.nota)), CuA=CURSOS[pAct.especie], datosA=CuA?CuA.datos:[];
+  $("albumTitle").textContent=`Álbum de datos curiosos · ${espAct}`;
+  datosA.filter(d=>vistos.has(d.id)).forEach(d=>{ const det=el("details","fact"); det.innerHTML=`<summary>${ICON.dato}<span></span></summary><p></p>`; det.querySelector("span").textContent=d.t; det.querySelector("p").textContent=d.x; det.ontoggle=()=>vibrar(8); al.append(det); });
+  const faltan=datosA.filter(d=>!vistos.has(d.id)).length;
   if(faltan>0){ const l=el("div","fact locked"); l.textContent=`${faltan} dato${faltan>1?"s":""} por descubrir. Uno nuevo cada día.`; al.append(l); }
-  $("albumCount").textContent=`${vistos.size} de ${DATOS.length}`;
+  $("albumCount").textContent=datosA.length?`${datosA.length-faltan} de ${datosA.length}`:"";
 }
 
 function medallasGrid(lista,ctx){
@@ -852,7 +867,7 @@ function renderDiario(){
     li.innerHTML=`<div class="ico">${ICON[e.tipo]||ICON.nota}</div><div class="txt"><div class="t"></div><div class="m">${e.quien&&personas[e.quien]?avatarHTML(personas[e.quien],18,false):""}<span class="mt"></span></div></div><span class="x">+${MON(e)}</span>`;
     li.querySelector(".t").textContent=(TXT[e.tipo]||"Nota")+(pl&&plantas.length>1&&!["leccion","dato"].includes(e.tipo)?` · ${pl.nombre}`:"");
     li.querySelector(".m .mt").textContent=f.toLocaleDateString("es-PE",{weekday:"short",day:"numeric",month:"short"})+" · "+nombreDe(e.quien)+(e.anotadoPor&&e.anotadoPor!==e.quien?` (anotó ${nombreDe(e.anotadoPor)})`:"");
-    const extra=e.tipo==="dato"?(DATOS.find(d=>d.id===e.nota)||{}).t:e.tipo==="revision"&&e.nota==="humeda"?"Tierra aún húmeda":e.tipo==="leccion"?(e.ok===false?"Respuesta para repasar":"Respuesta correcta"):(e.nota||"");
+    const extra=e.tipo==="dato"?(TODOS_DATOS.find(d=>d.id===e.nota)||{}).t:e.tipo==="revision"&&e.nota==="humeda"?"Tierra aún húmeda":e.tipo==="leccion"?(e.ok===false?"Respuesta para repasar":"Respuesta correcta"):(e.nota||"");
     if(extra){ const n=el("div","n"); n.textContent=extra; li.querySelector(".txt").append(n); }
     if(puedeEscribir){ const d=el("button","del"); d.type="button"; d.textContent="Borrar";
       d.onclick=()=>{ if(d.dataset.sure){ db.collection("registro").doc(e.id).delete().catch(()=>toast("No se pudo borrar.")); } else { d.dataset.sure="1"; d.textContent="¿Seguro?"; setTimeout(()=>{ if(d.isConnected){ delete d.dataset.sure; d.textContent="Borrar"; } },3000); } };
@@ -871,7 +886,7 @@ function renderPerfil(){
   $("profSub").textContent=[p.nombre&&p.nombre!==apodo()?p.nombre:"", desde?`En el jardín desde ${MESES[desde.getMonth()]} ${desde.getFullYear()}`:""].filter(Boolean).join(" · ");
   const misCuid=CTX.MC.length, medallas=BADGES_P.reduce((s,b)=>s+tierDe(b).t,0), lecs=new Set(misAprend().filter(e=>e.tipo==="leccion"&&e.ok!==false).map(e=>e.nota)).size, datos=new Set(misAprend().filter(e=>e.tipo==="dato").map(e=>e.nota)).size;
   const sb=(ico,col,v,t)=>`<div class="sbox"><span class="si" style="color:${col}">${ico}</span><div><b>${v}</b><span>${t}</span></div></div>`;
-  $("statgrid").innerHTML=sb(ICON.racha,"var(--sun)",RA.cur,"días aprendiendo")+sb(coinYo(),"var(--coin)",Math.max(0,monedasPer()),"monedas tuyas")+sb(ICON.leccion,"var(--bract)",`${lecs}/${LESSONS.length}`,"lecciones")+sb(ICON.dato,"var(--sun)",`${datos}/${DATOS.length}`,"datos curiosos")+sb(ICON.medalla,"var(--gold)",medallas,"medallas tuyas")+sb(ICON.corazon,"var(--bract)",misCuid,"cuidados al jardín");
+  $("statgrid").innerHTML=sb(ICON.racha,"var(--sun)",RA.cur,"días aprendiendo")+sb(coinYo(),"var(--coin)",Math.max(0,monedasPer()),"monedas tuyas")+sb(ICON.leccion,"var(--bract)",`${lecs}/${TODAS_LECCIONES.length}`,"lecciones")+sb(ICON.dato,"var(--sun)",`${datos}/${TODOS_DATOS.length}`,"datos curiosos")+sb(ICON.medalla,"var(--gold)",medallas,"medallas tuyas")+sb(ICON.corazon,"var(--bract)",misCuid,"cuidados al jardín");
   const gl=$("gardenList"); gl.innerHTML="";
   plantas.forEach(pl=>{ const st=estadoPlanta(pl), r=el("button","row"); r.type="button";
     r.innerHTML=`<span class="ri">${miniDe(pl)}</span><span class="rt"><b>${esc(pl.nombre)}</b><span>${esc(esp(pl).nombre)} · Nivel ${nivelDe(pl).i+1}</span></span><span class="mood-pill ${st.mood}">${{feliz:"Feliz",sed:"Sed",agua:"Sedienta",rescate:"¡Rescate!"}[st.mood]}</span><i class="chev"></i>`;
@@ -999,7 +1014,7 @@ const auth=firebase.auth();
 db=firebase.firestore();
 db.enablePersistence({synchronizeTabs:true}).catch(()=>{});
 try{ if(firebase.messaging.isSupported()) messaging=firebase.messaging(); }catch(_){ messaging=null; }
-const VERSION="2026.12.25 · v12";
+const VERSION="2026.12.31 · v13";
 if("serviceWorker" in navigator){
   const habia=!!navigator.serviceWorker.controller; let recargado=false;
   navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(habia&&!recargado){ recargado=true; location.reload(); } });

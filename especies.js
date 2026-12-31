@@ -93,6 +93,15 @@
       "Le gusta la humedad: rocía sus hojas y aléjala de corrientes de aire o de aire seco."
     ]
   },
+  bambu: {
+    nombre: "Bambú de la suerte", forma: "bambu",
+    riego: { verano: 7, primavera: 8, otono: 10, invierno: 12 }, abono: 75,
+    tips: [
+      "Luz indirecta brillante: el sol directo le amarillea las hojas.",
+      "En agua: cámbiala cada 1–2 semanas y cubre solo las raíces. Mejor agua de caño reposada 24 h.",
+      "Si un tallo se pone amarillo o blando, córtalo y cambia el agua enseguida."
+    ]
+  },
   otra: {
     nombre: "Otra planta", forma: "hojas",
     riego: { verano: 5, primavera: 7, otono: 9, invierno: 12 }, abono: 30,
